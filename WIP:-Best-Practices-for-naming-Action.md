@@ -58,7 +58,7 @@ Logging should use the event centric approach when reporting.
 
 1. &nbsp;Action Types are CONSTANT_CASE
     - avoids confusion between the spelling of the action type & what the reducer expects
-
+2. &nbsp;Action Types are saved within their scope/domain (not necessarily a separate file)
 
 
 # API Commands
