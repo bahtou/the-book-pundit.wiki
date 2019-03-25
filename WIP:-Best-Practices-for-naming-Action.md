@@ -20,119 +20,158 @@ There are two types of ATs:
 * Commands
 * Events
 
-**Commands**  
-Are in the imperial mood, in the commanding voice.  
+**Commands** 
+Are in the imperial mood, in the commanding voice. 
 The caller *wants something to happen*, with the expectation that it can also be *rejected*.
 
 The imperative case is utilized when two separate domains interface with each other. One domains calls a command to complete a task and the other domain receives the instructions. 
 
-For example, from the domains perspective, a component wants to submit a form, `submitForm`. This action is of the type Command, `SUBMIT_FORM`. The component interfaces with a separate service that will perform the task. The service interfaces with one or many components, which interface with one or many commands, such that it executes the command it is given.
+For example, from the domains perspective, a component wants to submit a form. It will call a function named `submitForm`. This function emits an action of type Command, `SUBMIT_FORM`. The component interfaces with a separate service that exposes the Command and will perform the task. The service can interfaces with many components which call the `submitForm` function.
 
-**Events**  
-Capture facts.  
+> why not have the component emit the `SUBMIT_FORM` command directly? Why call the `submitForm` function?
+>
+> Imagine three components that call the command directly, `SUBMIT_FORM`. This command is received by the service that handles the validation, processing & AJAX call. We now want to add another component that will need to submit a form. We check our form submission service and read the actions that the service exposes. 
+>
+> In redux, the function that will take and execute the command needs to be connected to the component through the  `mapDispatchToProps`. Import the function commands from the relevant function command index that lists all function commands pertaining to a specific domain. In this way the function command can be reused by any component without rewriting the function command inside each component.
+>
+> `{ type: SUBMIT_FORM, data }`
+
+**Events** 
+Capture facts. 
 Something has happened.
 
 For example, from the service dommain perspective, an API call `getUsersRequested` emits an AT of `GET_USERS_REQUESTED`. When the API is fulfilled another event of `GET_USERS_SUCCEEDED` or `GET_USERS_FAILED` is emitted and appropriately handled by the listener. This asynchronous task receives a commmand to perform & the task emits a request to the network.
 
 similar to  
 
-**Affect**  
+**Affect** 
 most commonly a verb that means to make a difference
 
-**Effect**  
-most commonly a noun that means the result of an action  
-should be used to describe Asynchronous processes  
-Action Name should describe a change that has happened in your system  
+**Effect** 
+most commonly a noun that means the result of an action
+should be used to describe Asynchronous processes
+Action Name should describe a change that has happened in your system
 
-
+Logging should use the event centric approach when reporting.
 
 ## Styling
 
 1. &nbsp;Action Types are CONSTANT_CASE
     - avoids confusion between the spelling of the action type & what the reducer expects
-2. &nbsp;
 
 
-## GET
 
-Generalization for all 'Reads' within the app regardless of internal or external requests.
+# API Commands
 
-**Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
+As a general rule, naming of API commands should follow the verbs of the technology stack that will interact with the service. For example, if the service is interacting with a Redis database the verb that will be used to retrieve data from the service would be `get<NOUN>` (i.e. getPageIds). For a SQL database the equivalent would be `select<NOUND>` (i.e. selectOrderIds). And for HTTP requests, `get<NOUN>` (i.e. getInventoryList).
 
-**`get<NOUN>`**
+The API commands are called from within the service and in the imperial mood to indicate that the two services are directly connected. If there were an intermediary between the services, like a queue, then the API commands would take the verbs associated with the getters & setters of the queue.
 
-* getUserName (`GET_<NOUN>_REQUESTED`)
-* getSavingsAccount (`GET_<NOUN>`)
+
+
+## Redis
+
+Key words for Actions:
+
+* get
+* set
+* … verbs
+
+Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
+
+**`<verb><NOUN>`**
+
+* getUserName
+* setSavingsAccount
 * getBookList
-* getHistory
+* setHistory
 * getCurrentPrices
 
-**Action Name**: `GET_<NOUN>` or `GET_<NOUN>_REQUESTED`(see API Calls below)
+**Action Name**: `GET_<NOUN>`
 
-* GET_USER_NAME
-* GET_BOOKLIST_REQUESTED
-* GET_HISTORY
-* GET_CURRENT_PRICES_REQUESTED
+* `GET_USER_NAME`
+* `GET_BOOKLIST`
+* `SET_HISTORY`
+* `GET_CURRENT_PRICES`
 
 
-## API Calls
 
-Key words for Action Names:
+## HTTP
+
+Key words for Actions:
 * get
 * post
 * put
 * del (delete)
-* ... http verbs
+* ... verbs
 
 **Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
 
 **`<verb><Noun>`**  
 
-* createUser / createNewUser
-* getBookListRequest
+* getUser
+* postCreateUser
 * deleteAccount
-* updateAccount
+* putAccount
 
-**Action Name** (something has happened):
+**Action Name**
 
-**`<VERB>_<NOUN>_REQUESTED`**
+**`<VERB>_<NOUN>`**
 
-* POST_CREATE_USER_REQUESTED
-* GET_BOOKLIST_REQUESTED
-* DELETE_USER_REQUESTED
-* PUT_ACCOUNT_REQUESTED
-
-Associated **Action Names** (something has happened) with API calls are the following:
-
-* `GET_<NOUN>_SUCCEEDED`
-* `GET_<NOUN>_FAILED`
-* `GET_<NOUN>_COMPLETED`
-
-TIP:
-- avoid using `Load` in favor of the specific http verb
+* `POST_CREATE_USER`
+* `GET_BOOKLIST`
+* `DELETE_USER`
+* `PUT_ACCOUNT`
 
 
-## State Changes (Reducers)
+
+## Postgres
+
+Key words for Actions:
+
+* select
+* update
+* insert
+* delete (del)
+* … verbs
+
+**Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
+
+**`<verb><Noun>`**
+
+* selectInventoryList
+* insertNewUser
+* updateOrderForm
+
+**Action Name**
+
+**`<VERB>_<NOUN>`**
+
+- `SELECT_INVENTORY_LIST`
+- `INSERT_BOOKLIST`
+- `DELETE_USER`
+- `UPDATE_ACCOUNT`
+
+
+
+# State Changes (Reducers)
 
 Key words for Action Names:
-* create
+
+* select
 * insert
-* delete
 * update
+* delete
 
 **Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
 
 **`<verb><Noun>`**
 
 * updateWidget
-* closePanel
+* updatePanel
 * createAccount
 * getBooklist
 * updateProductPrice
-
-TIPS:
-- reducers should be pure functions
-- avoid using verbs such as `add`, `change`, `enable` in favor of `update`
 
 **Action Name**:
 
@@ -146,9 +185,74 @@ TIPS:
 
 TIPS:
 
-- normalize data
+* reducers should be pure functions
+* avoid using verbs such as `add`, `change`, `enable` in favor of `update`
+* normalize data
+
 - tree of reducers (like component tree)
 
-## In Process
+Note:
 
-WIP
+The concept of `create` is absent in the reducers since the reducer values are initialized/created at run-time.
+
+
+
+# Logging
+
+Logging naturally follows the event centric perspective of capturing facts. Actions executed are logged in the past tense. 
+
+
+
+## Redis
+
+Key words for Actions:
+
+- get
+- set
+- … verbs
+
+Action Logging
+
+* `SET_HISTORY_SUCCEEDED`
+* `GET_NAMES_REQUESTED`
+* `GET_INVENTORY_LIST_FAILED`
+* `SET_PAGE_ID_SUCCEEDED`
+
+
+
+## Postgres
+
+Key words for Actions:
+
+- select
+- update
+- insert
+- delete (del)
+- … verbs
+
+Action Logging
+
+* `SELECT_INVENTORY_LIST_REQUESTED`
+* `INSERT_BOOKLIST_FAILED`
+* `DELETE_USER_SUCCEEDED`
+* `UPDATE_ACCOUNT_COMPLETED`
+
+
+
+## HTTP
+
+Key words for Actions:
+
+- get
+- post
+- put
+- del (delete)
+- ... verbs
+
+Action Logging
+
+* `POST_CREATE_USER_REQUESTED`
+
+- `GET_BOOKLIST_SUCCEEDED`
+- `DELETE_ORDER_FAILED`
+- `PUT_USER_COMPLETED`
