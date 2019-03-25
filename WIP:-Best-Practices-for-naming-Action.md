@@ -77,7 +77,7 @@ Key words for Actions:
 * set
 * … verbs
 
-Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
+**Action Creator Name** (in the imperial mood, in the commanding voice, wanting to happen):
 
 **`<verb><NOUN>`**
 
