@@ -4,24 +4,92 @@
 
 Just as there are different technologies and conceptual models for web development, there are different perspectives when programming tasks to perform specific instructions that differ from one another. Where one part of the program is interfacing with the network, another part is transforming data to be saved into a database. 
 
-Once we have identified and separated our domains in our system we can begin to describe how these domains will interface with each other. We know that our system will expose certain APIs that the outside world will utilize, and we also know certain services will expose APIs that will interact with other services within our system but not with the outside world. Similar but different patterns will emerge once we begin to write the programs for these services.
+Once we have identified and separated our domains in our system we can begin to describe how these domains will interface with each other. We know that our system will expose certain APIs that the outside world will utilize, and we also know certain services will expose APIs that will be private to our system. Similar but different patterns will emerge once we begin to write the programs for these services.
 
-The perspective that is adopted here is from the point of view of the service. How we define our services influences this perspective. For example, a FrontEnd application service may have domains like the following: component model, state management, and asynchronous effects. A BackEnd service may simply consists of APIs that validate incoming requests & route those requests to the appropriate services.
+The perspective that is adopted here is from the point of view of the service. How we define our services influences this perspective. For example, a FrontEnd application service may delineate domains through component models, state management, or asynchronous tasks. A BackEnd service may consists of APIs that validate incoming requests & route those requests to the appropriate services.
 
-The interactions that we expose in our FrontEnd service component model are commands that are executed upon by other domains within the same service. These commands are said to be delegated by the service to the appropriate domain. From the component model perspective, the commands may be delegated to the state management domain in an imperative manner. But when a component command delegates to the asynchronous effects domain, like a network, the delegating service loses control on the possible outcome. In this manner, the service can only report on what has happened regarding the request.
+The interactions that we expose in our FrontEnd service component model are commands that are executed upon by other domains within the same service. These commands are said to be delegated by the service to the appropriate domain. From the component model perspective, the commands may be delegated to the state management domain in an imperative manner. But when a component command delegates to the asynchronous task domain, like a network, the delegating service loses control on the possible outcome. In this manner, the service can only report on what has happened regarding the request.
 
-Our service is composed of separate domains that are delegated tasks. As the programmer of this service, we are the delegator of these tasks. Once the domains have been identified & separated we must then take the steps to determine how the domains will interface with each other as we delegate tasks between them.
+Our service is composed of separate domains that delegat tasks. As the programmer of this service, we are the delegator of these tasks. Once the domains have been identified & separated we must then take the steps to determine how the domains will interface with each other as we delegate tasks between them.
 
 The following is one perspective to help the programmer to delegate between the domains.
 
-## Action Types (AT)
+## Events
 
-There are two types of ATs:
-* Commands
-* Events
+* Capture facts
+* Something has happened
+
+### Types of Events
+
+For example, from the service dommain perspective, an API call `getUsersRequested` emits an AT of `GET_USERS_REQUESTED`. When the API is fulfilled another event of `GET_USERS_SUCCEEDED` or `GET_USERS_FAILED` is emitted and appropriately handled by the listener. This asynchronous task receives a commmand to perform & the task emits a request to the network.
+
+It is important to distinguish between the types of the events a domain may emit & for what purposes.  
+It is also important to identify the types of subscribers to events & for what purposes.  
+
+An event triggered by a user, such as `SIGNUP_FORM_SUBMITTED`, is different from an event that triggers a successful XHR response like `PRODUCT_FETCH_SUCCESSFUL`. An event triggered by a component, such as `HOME_PAGE_LOADED`, is different from an event that triggers `NORMALIZE_ARTICLE_LIST`. Not only are these examples of different types of events, each triggered event is in a different context.
+
+Can you identify different types of events in your application?
+
+Events should be able to be distinguished by their emitting context, and this difference should be made more explicit by their STYLING. 
+
+Types of contexts that generate different events within an application may be:
+
+* ***Business Events***
+  * User triggered i.e. `INSURANCE_FORM_SUBMITTED`, `ARTICLE_DELETED`
+* ***Application-Level Events***
+  * Global/Page App i.e. `HOME_PAGE_LOADING`, `REDIRECT`, `APP_LOADED`
+* ***EndPoint Events***
+  * API state i.e. `FETCH_ARTICLE_SUCCESSFUL`, `BLOG_POST_UPDATE_FAILED`
+* ***Task Events***
+  * Data processing i.e. `VALIDATE_FORM_FIELD`, `PARSE_CSV_UPLOAD`
+
+### Type of Subscribers
+
+The fact that events are contemplated should logically lead to a Publisher/Subscriber model. A publisher should have no knowledge who the subscribers are, and vice-versa. Before we implement the details to our model we should distinguish between the types of subscribers & their `eventing` needs. The following is such a list of subscribers:
+
+* Reducers
+* Endpoints
+* Pipelines/Workflows
+* Tasks
+
+#### Reducers
+
+Reducers are pure functions that are responsible for updating application state. They subscribe to ANY EVENT in EVERY CONTEXT that will update the application's state.
+
+#### Endpoints
+
+Endpoints can be triggered by multiple contexts. A component, middleware, async effect library, all may trigger an endpoint. Therefore, an endpoint subcribes to any event that needs to perform XHR.
+
+#### Pipelines/Workflows
+
+A Pipeline is a collection of tasks that compose under a theme to accomplish a workflow. The workflow may be composed of sequentially and/or asynchronous tasks. A pipeline subscribes to any context that needs to accomplish a series of task, such as a user event that handles image uploads or a local storage read/write operation.
+
+#### Tasks
+
+A unit of work responsible for carrying out some computation, performing XHR, or serving as a proxy. Tasks are low-level functions that compose together to accomplish an objective. They subscribe to any context that directs them to perform their work.
+
+## Working with Events: Best Practices
+
+* minimize 1:1 pub/sub
+* maximize 1:N pub/sub
+* differentiate between evented contexts
+* grammaticalize events per contexts & style them accordingly
+
+## Actions
+
+Actions are characterized as JS objects requiring a `type` key & an optional `payload` key. They `type` of an action should be used to express the context in which an action will be invoked. A dispatch to a reducer may look like `UPDATE_BLOG_POST`, `LOGOUT`, `REGISTER_USER`, etc..  
+
+
+
+**Affect**  
+most commonly a verb that means to make a difference (`command`)
+
+**Effect**  
+most commonly a noun that means the result of an action (`event`)
 
 **Commands** 
-Are in the imperial mood, in the commanding voice. 
+
+Are in the imperial mood, in the commanding voice.  
 The caller *wants something to happen*, with the expectation that it can also be *rejected*.
 
 The imperative case is utilized when two separate domains interface with each other. One domains calls a command to complete a task and the other domain receives the instructions. 
@@ -36,21 +104,9 @@ For example, from the domains perspective, a component wants to submit a form. I
 >
 > `{ type: SUBMIT_FORM, data }`
 
-**Events** 
-Capture facts. 
-Something has happened.
 
-For example, from the service dommain perspective, an API call `getUsersRequested` emits an AT of `GET_USERS_REQUESTED`. When the API is fulfilled another event of `GET_USERS_SUCCEEDED` or `GET_USERS_FAILED` is emitted and appropriately handled by the listener. This asynchronous task receives a commmand to perform & the task emits a request to the network.
 
 similar to  
-
-**Affect** 
-most commonly a verb that means to make a difference
-
-**Effect** 
-most commonly a noun that means the result of an action
-should be used to describe Asynchronous processes
-Action Name should describe a change that has happened in your system
 
 Logging should use the event centric approach when reporting.
 
